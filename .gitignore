@@ -212,3 +212,5 @@ outputs/
 *.mp4
 *.avi
 *.mov
+# Model weights
+*.pt
