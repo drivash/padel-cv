@@ -4,18 +4,23 @@ from ultralytics import YOLO
 import os
 
 class PlayerTracker:
-    def __init__(self, model_path: str = "yolov8n.pt"):
+    def __init__(self, model_path: str = "yolov8m.pt"):
         """
         Initializes the PlayerTracker with YOLOv8 and ByteTrack.
         
         Args:
-            model_path (str): Path to the YOLOv8 model weights. Defaults to yolov8n.pt.
+            model_path (str): Path to the YOLOv8 model weights. Defaults to yolov8m.pt.
         """
         # Load YOLO model
         self.model = YOLO(model_path)
         
         # Initialize ByteTrack for robust object tracking
-        self.tracker = sv.ByteTrack()
+        self.tracker = sv.ByteTrack(
+            track_activation_threshold=0.3,  # Higher confidence to start a track (ignores noise)
+            lost_track_buffer=250,           # Keep lost tracks for ~8s (for occlusions/leaving frame)
+            minimum_matching_threshold=0.9,  # Allow high cost matches for fast movements (low IoU)
+            minimum_consecutive_frames=3     # Require 3 consecutive frames to confirm a track
+        )
         
         # Initialize annotators for drawing boxes and tracking IDs
         self.box_annotator = sv.BoxAnnotator()
@@ -81,6 +86,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run YOLOv8 object tracking on a padel video.")
     parser.add_argument("--source", type=str, help="Path to the input video")
     parser.add_argument("--target", type=str, default="outputs/result.mp4", help="Path to the output video")
+    parser.add_argument("--model", type=str, default="yolov8m.pt", help="YOLOv8 model to use")
     args = parser.parse_args()
 
     # Determine paths
